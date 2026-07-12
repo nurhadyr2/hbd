@@ -1,9 +1,11 @@
 :root {
-  --bg1: #1b1035;
-  --bg2: #3a1d5e;
-  --pink: #ff6b9d;
-  --gold: #ffc145;
-  --ink: #fff7ef;
+  --bg1: #f7f4ee;
+  --bg2: #eae4f0;
+  --rose: #c48b9f;
+  --sand: #c9ae86;
+  --sage: #a9c5b8;
+  --ink: #4a4453;
+  --ink-soft: rgba(74, 68, 83, 0.7);
 }
 
 * {
@@ -36,7 +38,7 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-size: 0.75rem;
-  opacity: 0.75;
+  color: var(--ink-soft);
 }
 
 .name {
@@ -44,7 +46,7 @@ body {
   font-weight: 900;
   font-size: clamp(3rem, 12vw, 6.5rem);
   line-height: 1;
-  background: linear-gradient(120deg, var(--gold), var(--pink));
+  background: linear-gradient(120deg, var(--sand), var(--rose));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -52,11 +54,11 @@ body {
 
 .hint {
   font-size: 1rem;
-  opacity: 0.85;
+  color: var(--ink-soft);
   animation: bob 2s ease-in-out infinite;
 }
 .hint.lit {
-  color: var(--gold);
+  color: var(--rose);
   animation: none;
   font-weight: 700;
 }
@@ -75,13 +77,13 @@ body {
   transition: transform 0.2s;
 }
 .cake:hover { transform: scale(1.05); }
-.cake:focus-visible { outline: 3px solid var(--gold); border-radius: 20px; }
+.cake:focus-visible { outline: 3px solid var(--sand); border-radius: 20px; }
 .cake.blown { cursor: default; }
 
 .cake-icon {
   font-size: clamp(6rem, 25vw, 10rem);
-  color: var(--pink);
-  filter: drop-shadow(0 12px 30px rgba(255, 107, 157, 0.35));
+  color: var(--rose);
+  filter: drop-shadow(0 12px 30px rgba(196, 139, 159, 0.3));
 }
 
 .candles {
@@ -101,10 +103,10 @@ body {
   translate: -50% 0;
   width: 12px;
   height: 18px;
-  background: radial-gradient(circle at 50% 70%, #fff4c1, var(--gold) 55%, #ff8c42);
+  background: radial-gradient(circle at 50% 70%, #fff4d6, #e8c37e 55%, #d99a5b);
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
   animation: flicker 0.35s infinite alternate;
-  box-shadow: 0 0 18px 6px rgba(255, 193, 69, 0.5);
+  box-shadow: 0 0 18px 6px rgba(232, 195, 126, 0.45);
 }
 .flame.out { display: none; }
 @keyframes flicker {
@@ -119,7 +121,7 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(74, 68, 83, 0.35);
   animation: smoke 1.4s ease-out forwards;
 }
 @keyframes smoke {
@@ -129,9 +131,10 @@ body {
 /* ===== Kartu pesan ===== */
 .card {
   max-width: 480px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(74, 68, 83, 0.08);
   backdrop-filter: blur(8px);
+  box-shadow: 0 16px 40px rgba(74, 68, 83, 0.08);
   border-radius: 20px;
   padding: 26px 24px;
   margin-top: 18px;
@@ -142,14 +145,14 @@ body {
 }
 .card.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .card p { line-height: 1.7; font-size: 1.05rem; }
-.card-heart { color: var(--pink); font-size: 1.4rem; margin-bottom: 12px; }
+.card-icon { color: var(--rose); font-size: 1.4rem; margin-bottom: 12px; }
 .icons-row {
   margin-top: 18px;
   display: flex;
   justify-content: center;
   gap: 22px;
   font-size: 1.2rem;
-  color: var(--gold);
+  color: var(--sand);
 }
 
 /* ===== Tombol suara ===== */
@@ -160,11 +163,89 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(74, 68, 83, 0.15);
+  background: rgba(255, 255, 255, 0.8);
   color: var(--ink);
   font-size: 1.1rem;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(74, 68, 83, 0.12);
+}
+
+/* ===== Player YouTube (disembunyikan) ===== */
+.yt-audio {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+/* ===== Layar pembuka (amplop) ===== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: radial-gradient(circle at 50% -10%, var(--bg2), var(--bg1) 70%);
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+.intro.opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  animation: sway 2.4s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+.envelope:hover { transform: scale(1.08); }
+.envelope:focus-visible { outline: 3px solid var(--sand); border-radius: 20px; }
+
+.envelope-icon {
+  font-size: clamp(5rem, 22vw, 8rem);
+  color: var(--rose);
+  filter: drop-shadow(0 14px 32px rgba(196, 139, 159, 0.35));
+}
+
+.seal {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 6px 16px rgba(74, 68, 83, 0.2);
+}
+
+.intro-text {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  animation: bob 2s ease-in-out infinite;
+  padding: 0 24px;
+  text-align: center;
+}
+
+@keyframes sway {
+  0%, 100% { rotate: -3deg; }
+  50% { rotate: 3deg; }
 }
 
 /* ===== Confetti ===== */
@@ -188,5 +269,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .confetti, .hint, .flame { animation: none !important; }
+  .confetti, .hint, .flame, .envelope, .intro-text { animation: none !important; }
 }

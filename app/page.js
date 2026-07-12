@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 
-const NAMA = "Putri Yunia Yasmin"; 
-const UMUR = 21; 
+const NAMA = "Putri Yunia Yasmin";
+const UMUR = 21;
 const PESAN =
-  "Semoga panjang umur, sehat selalu, dan semua mimpinya satu per satu jadi kenyataan. Terima kasih sudah jadi orang sebaik ini.";
+  "Di usia yang baru ini, semoga langkahmu selalu dituntun ke arah yang baik. Semoga setiap lembar skripsi yang kamu tulis menemukan jalannya, dan saat sidang nanti, semoga kata-katamu mengalir setenang doa yang selama ini kamu langitkan. Panjang umur, sehat selalu, dan biarkan mimpi-mimpimu mekar satu per satu, pelan tapi pasti. Terima kasih sudah menjadi orang sebaik ini put.";
 
-const CONFETTI_COLORS = ["#FF6B9D", "#FFC145", "#4EC5F1", "#9B5DE5", "#00F5A0"];
+const YT_VIDEO_ID = "C7xYjdvxeas";
+
+const CONFETTI_COLORS = ["#d8a7b1", "#e3cba8", "#a9c5b8", "#b8aed2", "#f0ddc9"];
 
 function Confetti({ active }) {
   const pieces = useRef(
@@ -43,45 +45,101 @@ function Confetti({ active }) {
 }
 
 export default function Home() {
+  const [opened, setOpened] = useState(false);
   const [blown, setBlown] = useState(false);
   const [muted, setMuted] = useState(false);
-  const audioRef = useRef(null);
+  const playerRef = useRef(null);
+  const wantPlayRef = useRef(false);
+
+  useEffect(() => {
+    const createPlayer = () => {
+      playerRef.current = new window.YT.Player("yt-audio", {
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          playsinline: 1,
+          controls: 0,
+          loop: 1,
+          playlist: YT_VIDEO_ID,
+        },
+        events: {
+          onReady: (e) => {
+            e.target.setVolume(60);
+            if (wantPlayRef.current) e.target.playVideo();
+          },
+        },
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      createPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = createPlayer;
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      document.body.appendChild(s);
+    }
+  }, []);
+
+  const playMusic = () => {
+    wantPlayRef.current = true;
+    const p = playerRef.current;
+    if (p && typeof p.playVideo === "function") {
+      p.setVolume(60);
+      p.playVideo();
+    }
+  };
+
+  const openEnvelope = () => {
+    if (opened) return;
+    setOpened(true);
+    playMusic();
+  };
 
   const blowCandles = () => {
     if (blown) return;
     setBlown(true);
-    const a = audioRef.current;
-    if (a) {
-      a.volume = 0.7;
-      a.play().catch(() => {});
-    }
+    playMusic();
   };
 
   const toggleMute = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.muted = !a.muted;
-    setMuted(a.muted);
+    const p = playerRef.current;
+    if (!p || typeof p.mute !== "function") return;
+    if (p.isMuted()) {
+      p.unMute();
+      setMuted(false);
+    } else {
+      p.mute();
+      setMuted(true);
+    }
   };
 
   return (
     <main className="wrap">
-      <audio ref={audioRef} src="/birthday-song.mp3" loop preload="auto" />
+      <div id="yt-audio" className="yt-audio" aria-hidden="true" />
+
+      <div className={`intro ${opened ? "opened" : ""}`}>
+        <button className="envelope" onClick={openEnvelope} aria-label="Buka undangan">
+          <i className="fa-solid fa-envelope envelope-icon" />
+          <span className="seal">
+            <i className="fa-solid fa-lock" />
+          </span>
+        </button>
+        <p className="intro-text"> This is a little gift from me Putri.
+        </p>
+      </div>
+
       <Confetti active={blown} />
 
-      <p className="eyebrow">
-        <i className="fa-solid fa-envelope-open-text" /> Ada pesan spesial buat…
-      </p>
       <h1 className="name">{NAMA}</h1>
 
       {!blown ? (
         <p className="hint">
-          <i className="fa-solid fa-wind" /> Ketuk kuenya untuk tiup lilin!
+   Its something not special for you from me.
         </p>
       ) : (
         <p className="hint lit">
-          <i className="fa-solid fa-champagne-glasses" /> Yeay! Selamat ulang
-          tahun yang ke-{UMUR}! 
+          <i className="fa-solid fa-gift" /> Selamat ulang
+          tahun!
         </p>
       )}
 
@@ -102,17 +160,17 @@ export default function Home() {
       </button>
 
       <section className={`card ${blown ? "show" : ""}`}>
-        <i className="fa-solid fa-heart card-heart" />
+        <i className="card-icon" />
         <p>{PESAN}</p>
         <div className="icons-row">
           <i className="fa-solid fa-gift" />
-          <i className="fa-solid fa-balloon" />
           <i className="fa-solid fa-star" />
           <i className="fa-solid fa-music" />
+          <i className="fa-solid fa-cake-candles" />
         </div>
       </section>
 
-      {blown && (
+      {opened && (
         <button className="mute" onClick={toggleMute} aria-label="Suara">
           <i className={`fa-solid ${muted ? "fa-volume-xmark" : "fa-volume-high"}`} />
         </button>
